@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Food Ordering App 🍔</title>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: #aca2a2;
+      margin: 0; padding: 0; text-align: center;
+    }
+    h1 { background: #ff6347; color: white; padding: 20px; margin: 0; }
+    #menu, #cart { display: flex; justify-content: center; flex-wrap: wrap; gap: 20px; margin: 30px auto; max-width: 1000px; }
+    .card { background: #fff; border-radius: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); width: 220px; overflow: hidden; transition: 0.3s; }
+    .card:hover { transform: scale(1.03); }
+    .card img { width: 100%; height: 150px; object-fit: cover; }
+    .card-content { padding: 15px; }
+    button { background: #ff6347; color: white; border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer; }
+    button:hover { background: #e74c3c; }
+    #total { font-size: 1.3em; margin: 20px; font-weight: bold; color: #333; }
+    #clearCart { margin-top: 10px; background: #222; }
+    #search, #categoryFilter { padding: 8px; margin: 10px; border-radius: 5px; border: 1px solid #ccc; }
+  </style>
+</head>
+<body>
+  <h1>🍕 Food Ordering App</h1>
+
+  <input type="text" id="search" placeholder="Search food..." />
+  <select id="categoryFilter">
+    <option value="">All Categories</option>
+    <option value="Pizza">Pizza</option>
+    <option value="Biryani">Biryani</option>
+    <option value="Italian">Italian</option>
+    <option value="Snacks">Snacks</option>
+    <option value="Burger">Burger</option>
+    <option value="Indian">Indian</option>
+    <option value="Dessert">Dessert</option>
+  </select>
+
+  <div id="menu"></div>
+
+  <h2>Your Cart 🛒</h2>
+  <div id="cart"></div>
+  <p id="total"></p>
+
+  <button id="clearCart">Clear Cart</button>
+
+  <script>
+    const foods = [
+      { id: 1, name: "Margherita Pizza", price: 199, img: "https://cookingitalians.com/wp-content/uploads/2024/11/Margherita-Pizza.jpg", category: "Pizza" },
+      { id: 2, name: "Chicken Biryani", price: 249, img: "https://tse3.mm.bing.net/th/id/OIP.xImIet2Y2RLmTDroxCMq4AHaEK?pid=Api&P=0&h=180", category: "Biryani" },
+      { id: 3, name: "Pasta Alfredo", price: 180, img: "https://tse4.mm.bing.net/th/id/OIP.2goMy0ek26q87pRuyBlq4wHaE3?pid=Api&P=0&h=180", category: "Italian" },
+      { id: 4, name: "French Fries", price: 99, img: "https://tse1.mm.bing.net/th/id/OIP.OrB4Jk8VJ7SZ38_zY3T46AHaEo?pid=Api&P=0&h=180", category: "Snacks" },
+      { id: 5, name: "Veg Burger", price: 120, img: "https://tse2.mm.bing.net/th/id/OIP.Ms1Tu5-c-r5LOQ5ZLMkg5gHaE8?pid=Api&P=0&h=180", category: "Burger" },
+      { id: 6, name: "Paneer Tikka", price: 210, img: "https://tse1.mm.bing.net/th/id/OIP.mAs-ziEDbpRhyQ9PLZ4urgHaE7?pid=Api&P=0&h=180", category: "Indian" },
+      { id: 7, name: "Garlic Bread", price: 110, img: "https://tse1.mm.bing.net/th/id/OIP.XcItSw_DqaicsWbQXXC9NwHaLH?pid=Api&P=0&h=180", category: "Snacks" },
+    ];
+
+    let cart = [];
+
+    function displayMenu(items) {
+      const menuDiv = document.getElementById('menu');
+      menuDiv.innerHTML = '';
+      items.forEach(food => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+          <img src="${food.img}" alt="${food.name}">
+          <div class="card-content">
+            <h3>${food.name}</h3>
+            <p><b>Category:</b> ${food.category}</p>
+            <p><b>₹${food.price}</b></p>
+            <button onclick="addToCart(${food.id})">Add to Cart</button>
+          </div>
+        `;
+        menuDiv.appendChild(card);
+      });
+    }
+
+    function addToCart(id) {
+      const item = foods.find(f => f.id === id);
+      if(item) cart.push(item);
+      displayCart();
+    }
+
+    function displayCart() {
+      const cartDiv = document.getElementById('cart');
+      cartDiv.innerHTML = cart.map(item => `
+        <div class="card">
+          <img src="${item.img}" alt="${item.name}">
+          <div class="card-content">
+            <h4>${item.name}</h4>
+            <p>₹${item.price}</p>
+          </div>
+        </div>
+      `).join('');
+
+      const total = cart.reduce((sum, item) => sum + item.price, 0);
+      document.getElementById('total').innerText = `Total: ₹${total}`;
+    }
+
+    document.getElementById('clearCart').addEventListener('click', () => {
+      cart = [];
+      displayCart();
+    });
+
+    document.getElementById('search').addEventListener('input', (e) => {
+      const text = e.target.value.toLowerCase();
+      const category = document.getElementById('categoryFilter').value;
+      const filtered = foods.filter(f => f.name.toLowerCase().includes(text) && (!category || f.category === category));
+      displayMenu(filtered);
+    });
+
+    document.getElementById('categoryFilter').addEventListener('change', (e) => {
+      const category = e.target.value;
+      const text = document.getElementById('search').value.toLowerCase();
+      const filtered = foods.filter(f => (!category || f.category === category) && f.name.toLowerCase().includes(text));
+      displayMenu(filtered);
+    });
+
+    displayMenu(foods);
+    displayCart();
+  </script>
+</body>
+</html>
